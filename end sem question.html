@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Marks Table</title>
+  <style>
+    table {
+      border-collapse: collapse;
+      width: 80%;
+      margin: 20px auto;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      cursor: pointer;
+      background-color: #f2f2f2;
+    }
+    .filter-box {
+      margin: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="filter-box">
+  <label>Filter by Subject:
+    <select id="subjectFilter">
+      <option value="">All</option>
+      <option value="Math">Math</option>
+      <option value="Science">Science</option>
+      <option value="English">English</option>
+      <option value="History">History</option>
+    </select>
+  </label>
+  <label>Min Score:
+    <input type="number" id="minScore" value="0">
+  </label>
+  <label>Max Score:
+    <input type="number" id="maxScore" value="100">
+  </label>
+  <button onclick="applyFilter()">Apply Filter</button>
+</div>
+
+<table id="marksTable">
+  <thead>
+    <tr>
+      <th onclick="sortTable(0)">Student</th>
+      <th onclick="sortTable(1)">Math</th>
+      <th onclick="sortTable(2)">Science</th>
+      <th onclick="sortTable(3)">English</th>
+      <th onclick="sortTable(4)">History</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Alice</td><td>85</td><td>92</td><td>78</td><td>88</td></tr>
+    <tr><td>Bob</td><td>70</td><td>65</td><td>80</td><td>72</td></tr>
+    <tr><td>Charlie</td><td>95</td><td>89</td><td>92</td><td>90</td></tr>
+    <tr><td>Diana</td><td>60</td><td>75</td><td>70</td><td>68</td></tr>
+  </tbody>
+</table>
+
+<script>
+function sortTable(n) {
+  let table = document.getElementById("marksTable");
+  let rows = Array.from(table.rows).slice(1);
+  let asc = table.getAttribute("data-sort") !== "asc";
+  rows.sort((a, b) => {
+    let valA = a.cells[n].innerText;
+    let valB = b.cells[n].innerText;
+    return isNaN(valA) ? valA.localeCompare(valB) : valA - valB;
+  });
+  if (!asc) rows.reverse();
+  rows.forEach(row => table.tBodies[0].appendChild(row));
+  table.setAttribute("data-sort", asc ? "asc" : "desc");
+}
+
+function applyFilter() {
+  let subject = document.getElementById("subjectFilter").value;
+  let min = parseInt(document.getElementById("minScore").value);
+  let max = parseInt(document.getElementById("maxScore").value);
+  let rows = document.querySelectorAll("#marksTable tbody tr");
+
+  rows.forEach(row => {
+    let show = true;
+    if (subject) {
+      let colIndex = {Math:1, Science:2, English:3, History:4}[subject];
+      let score = parseInt(row.cells[colIndex].innerText);
+      show = score >= min && score <= max;
+    }
+    row.style.display = show ? "" : "none";
+  });
+}
+</script>
+
+</body>
+</html>
